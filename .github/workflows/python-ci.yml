@@ -1,0 +1,47 @@
+# CI reutilizable para proyectos Python con pytest.
+# Uso desde otro repo:
+#   jobs:
+#     tests:
+#       uses: FelipeM2121/ci-templates/.github/workflows/python-ci.yml@v1
+name: Python CI (reutilizable)
+
+on:
+  workflow_call:
+    inputs:
+      python-version:
+        type: string
+        default: "3.12"
+      requirements:
+        description: Archivo de dependencias
+        type: string
+        default: requirements.txt
+      extra-packages:
+        description: Paquetes extra solo para el CI (separados por espacio)
+        type: string
+        default: pytest
+      test-command:
+        type: string
+        default: python -m pytest -q
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ inputs.python-version }}
+          cache: pip
+          cache-dependency-path: ${{ inputs.requirements }}
+
+      - name: Instalar dependencias
+        run: pip install -r "${{ inputs.requirements }}" ${{ inputs.extra-packages }}
+
+      - name: Tests
+        run: ${{ inputs.test-command }}

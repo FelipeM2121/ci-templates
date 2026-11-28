@@ -1,0 +1,67 @@
+# CI reutilizable para proyectos Node (Vite, Next.js, Express...).
+# Uso desde otro repo:
+#   jobs:
+#     ci:
+#       uses: FelipeM2121/ci-templates/.github/workflows/node-ci.yml@v1
+#       with:
+#         lint-command: ""        # vacío = saltar ese paso
+name: Node CI (reutilizable)
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Versión de Node
+        type: string
+        default: "22"
+      working-directory:
+        description: Carpeta del proyecto (donde está package.json)
+        type: string
+        default: "."
+      lint-command:
+        description: Comando de lint; vacío para saltarlo
+        type: string
+        default: npm run lint
+      build-command:
+        description: Comando de build; vacío para saltarlo
+        type: string
+        default: npm run build
+      test-command:
+        description: Comando de tests; vacío para saltarlo
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: lint · build · test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.working-directory }}/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        if: ${{ inputs.lint-command != '' }}
+        run: ${{ inputs.lint-command }}
+
+      - name: Build
+        if: ${{ inputs.build-command != '' }}
+        run: ${{ inputs.build-command }}
+
+      - name: Tests
+        if: ${{ inputs.test-command != '' }}
+        run: ${{ inputs.test-command }}
