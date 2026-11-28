@@ -22,6 +22,10 @@ on:
         description: Comando de lint; vacío para saltarlo
         type: string
         default: npm run lint
+      lint-blocking:
+        description: Si es false, los errores de lint se muestran pero no hacen fallar el CI (útil mientras se corrige deuda de lint)
+        type: boolean
+        default: true
       build-command:
         description: Comando de build; vacío para saltarlo
         type: string
@@ -56,6 +60,7 @@ jobs:
 
       - name: Lint
         if: ${{ inputs.lint-command != '' }}
+        continue-on-error: ${{ !inputs.lint-blocking }}
         run: ${{ inputs.lint-command }}
 
       - name: Build

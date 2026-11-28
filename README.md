@@ -27,6 +27,7 @@ jobs:
     uses: FelipeM2121/ci-templates/.github/workflows/node-ci.yml@v1
     # with:
     #   lint-command: ""            # saltar lint
+    #   lint-blocking: false        # mostrar errores de lint sin hacer fallar el CI
     #   working-directory: backend  # proyecto en una subcarpeta
     #   test-command: npm test
 ```
